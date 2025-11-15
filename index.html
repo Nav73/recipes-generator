@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Recipe Finder</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>🍳 Smart Recipe Finder</h1>
+            </div>
+            <div class="nav-links">
+                <a href="#" id="nav-home" class="nav-link active">Home</a>
+                <a href="#" id="nav-browse" class="nav-link">Browse</a>
+                <a href="#" id="nav-match" class="nav-link">Match Ingredients</a>
+                <a href="#" id="nav-profile" class="nav-link" style="display: none;">Profile</a>
+                <a href="#" id="nav-login" class="nav-link">Login</a>
+                <a href="#" id="nav-signup" class="nav-link">Sign Up</a>
+                <a href="#" id="nav-logout" class="nav-link" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <section id="home-page" class="page active">
+            <div class="hero">
+                <h2>Discover Amazing Recipes</h2>
+                <p>Find recipes based on ingredients you have, filter by cuisine, difficulty, and more!</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="showPage('browse-page')">Browse Recipes</button>
+                    <button class="btn btn-secondary" onclick="showPage('match-page')">Match Ingredients</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Browse Recipes Page -->
+        <section id="browse-page" class="page">
+            <div class="container">
+                <h2>Browse Recipes</h2>
+                <div class="filters">
+                    <select id="filter-difficulty" class="filter-select">
+                        <option value="">All Difficulties</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                    <select id="filter-cuisine" class="filter-select">
+                        <option value="">All Cuisines</option>
+                        <option value="indian">Indian</option>
+                        <option value="chinese">Chinese</option>
+                        <option value="italian">Italian</option>
+                        <option value="american">American</option>
+                        <option value="french">French</option>
+                        <option value="greek">Greek</option>
+                        <option value="japanese">Japanese</option>
+                        <option value="universal">Universal</option>
+                        <option value="south indian">South Indian</option>
+                        <option value="middle eastern">Middle Eastern</option>
+                    </select>
+                    <input type="number" id="filter-time" class="filter-input" placeholder="Max time (minutes)">
+                    <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                    <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                </div>
+                <div id="recipes-grid" class="recipes-grid"></div>
+                <div id="loading" class="loading" style="display: none;">Loading...</div>
+            </div>
+        </section>
+
+        <!-- Match Ingredients Page -->
+        <section id="match-page" class="page">
+            <div class="container">
+                <h2>Match Recipes by Ingredients</h2>
+                
+                <!-- Image Recognition Section -->
+                <div class="image-recognition-section">
+                    <h3>📸 Recognize Ingredients from Image</h3>
+                    <div class="image-upload-area">
+                        <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                        <label for="image-input" class="image-upload-label">
+                            <div class="upload-icon">📷</div>
+                            <div>Click to upload an image or drag and drop</div>
+                            <div class="upload-hint">PNG, JPG, JPEG up to 10MB</div>
+                        </label>
+                        <div id="image-preview" class="image-preview" style="display: none;">
+                            <img id="preview-img" src="" alt="Preview">
+                            <button class="btn btn-small btn-secondary" onclick="clearImagePreview()">Remove</button>
+                        </div>
+                        <button id="recognize-btn" class="btn btn-primary" onclick="recognizeImage()" style="display: none; margin-top: 1rem;">
+                            Recognize Ingredients
+                        </button>
+                        <div id="recognition-status" class="recognition-status"></div>
+                    </div>
+                </div>
+
+                <!-- Manual Input Section -->
+                <div class="ingredient-input-section">
+                    <h3>✍️ Or Enter Ingredients Manually</h3>
+                    <div class="input-group">
+                        <input type="text" id="ingredient-input" class="ingredient-input" placeholder="Enter ingredient (e.g., chicken, rice)" onkeypress="if(event.key==='Enter') addIngredient()">
+                        <button class="btn btn-primary" onclick="addIngredient()">Add</button>
+                    </div>
+                    <div id="ingredients-list" class="ingredients-list"></div>
+                    <div class="match-actions">
+                        <button class="btn btn-primary" onclick="matchRecipes()">Find Matching Recipes</button>
+                        <button class="btn btn-secondary" onclick="clearIngredients()">Clear All</button>
+                    </div>
+                </div>
+                <div id="match-results" class="match-results"></div>
+            </div>
+        </section>
+
+        <!-- Profile Page -->
+        <section id="profile-page" class="page">
+            <div class="container">
+                <h2>My Profile</h2>
+                <div id="profile-info" class="profile-info"></div>
+                <div id="profile-suggestions" class="profile-suggestions">
+                    <h3>Recipe Suggestions</h3>
+                    <div id="suggestions-list" class="recipes-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login Page -->
+        <section id="login-page" class="page">
+            <div class="container">
+                <div class="auth-form">
+                    <h2>Login</h2>
+                    <form id="login-form" onsubmit="handleLogin(event)">
+                        <input type="email" id="login-email" placeholder="Email" required>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+                    <p>Don't have an account? <a href="#" onclick="showPage('signup-page')">Sign up</a></p>
+                    <div id="login-error" class="error-message"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Signup Page -->
+        <section id="signup-page" class="page">
+            <div class="container">
+                <div class="auth-form">
+                    <h2>Sign Up</h2>
+                    <form id="signup-form" onsubmit="handleSignup(event)">
+                        <input type="text" id="signup-name" placeholder="Name" required>
+                        <input type="email" id="signup-email" placeholder="Email" required>
+                        <input type="password" id="signup-password" placeholder="Password" required>
+                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                    </form>
+                    <p>Already have an account? <a href="#" onclick="showPage('login-page')">Login</a></p>
+                    <div id="signup-error" class="error-message"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Recipe Modal -->
+    <div id="recipe-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modal-recipe-content"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
