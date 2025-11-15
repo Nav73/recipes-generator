@@ -30,3 +30,6 @@ build/
 *.tmp
 .cache/
 
+# Deployment guides
+DEPLOY.md
+
